@@ -616,6 +616,11 @@ class PoolControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             data_schema=_init_schema({}),
             last_step=False
         )
+        
+    async def async_step_init(self, user_input=None):
+        """First form uses step_id 'init'; route its submit back to the user step."""
+        return await self.async_step_user(user_input)
+        
     async def async_step_switches(self, user_input=None):
         """Second step: switches and power sensors."""
         errors = {}
