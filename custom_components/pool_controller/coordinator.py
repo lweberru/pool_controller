@@ -619,34 +619,24 @@ class PoolControllerDataCoordinator(DataUpdateCoordinator):
             stored_year_id = year_id
             changed = True
 
-        if last_date is None:
-            last_date = today
-            last_value = float(daily_value)
+        if isinstance(last_date, str):
+            try:
+                last_date = datetime.strptime(last_date, "%Y-%m-%d").date()
+            except ValueError:
+                last_date = None
+
+        # The stored totals exclude the open day. Close it once, and only
+        # inside periods it belongs to (including after a restart or gap).
+        if last_date and last_date < today and last_value is not None:
+            if last_date.year == today.year:
+                year_total += float(last_value)
+                if last_date.month == today.month:
+                    month_total += float(last_value)
+
+        if last_date != today or last_value != daily_value:
             changed = True
-        else:
-            # Convert stored date string to date if needed
-            if isinstance(last_date, str):
-                try:
-                    last_date = datetime.strptime(last_date, "%Y-%m-%d").date()
-                except Exception:
-                    last_date = today
-            if last_date != today:
-                try:
-                    if last_value is not None:
-                        month_total += float(last_value)
-                        year_total += float(last_value)
-                except Exception:
-                    pass
-                last_date = today
-                last_value = float(daily_value)
-                changed = True
-            else:
-                try:
-                    if last_value is None or float(last_value) != float(daily_value):
-                        last_value = float(daily_value)
-                        changed = True
-                except Exception:
-                    pass
+        last_date = today
+        last_value = float(daily_value)
 
         # Include current day partial value in derived totals
         try:
@@ -773,7 +763,11 @@ class PoolControllerDataCoordinator(DataUpdateCoordinator):
 
         try:
             last_saved = getattr(self, "_derived_cost_last_saved", None)
-            if last_saved and (now - last_saved).total_seconds() < 5 * 60:
+            if (
+                last_saved
+                and dt_util.as_local(last_saved).date() == dt_util.as_local(now).date()
+                and (now - last_saved).total_seconds() < 5 * 60
+            ):
                 return
         except Exception:
             pass

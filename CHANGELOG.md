@@ -2,6 +2,10 @@
 
 All notable changes to this integration are documented in this file.
 
+## [2.14.13] - 2026-12-17
+- Keep the previous day's gross and net costs out of a new calendar month or year. The shared daily energy accumulator now applies the same local calendar boundaries.
+- Existing recorder data stays intact. Use Pool Controller Dashboard v2.14.14 or newer for historical monthly bars based on daily readings.
+
 ## [2.14.12] - 2026-10-31
 - Allow five minutes of timing reserve when assessing BlueRiiot measurement age, including the external integration source.
 - Retry failed native Bluetooth reads after one minute, with at most two fast retries before returning to the configured interval.
